@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   collection, query, where, getDocs
@@ -23,7 +23,7 @@ const PerfilUsuario = () => {
       if (!uSnap.empty) setUser(uSnap.docs[0].data());
 
       const pq = query(
-        collection(db, "decoar-posts"),
+        collection(db, "decoar_posts"),
         where("idcliente", "==", targetId),
         where("estado", "==", 1)
       );

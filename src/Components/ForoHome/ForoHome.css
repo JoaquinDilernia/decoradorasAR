@@ -400,6 +400,41 @@
   object-fit: cover;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
+  display: block;
+}
+
+.upload__preview-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.upload__remove-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  background: var(--color-dark);
+  color: var(--color-white);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s;
+}
+
+.upload__remove-btn:hover {
+  background: var(--color-error);
+}
+
+.upload__remove-btn svg {
+  width: 11px;
+  height: 11px;
 }
 
 /* Skeleton loader */

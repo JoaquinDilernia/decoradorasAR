@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
   collection, query, where, onSnapshot,
@@ -18,7 +18,7 @@ const Notificaciones = () => {
   useEffect(() => {
     if (!userId) return;
     const q = query(
-      collection(db, "decoar-notificaciones"),
+      collection(db, "decoar_notificaciones"),
       where("para", "in", [userId, 0])
     );
     const unsub = onSnapshot(q, (snap) => {
@@ -36,10 +36,10 @@ const Notificaciones = () => {
       snap.docs.forEach(d => {
         const n = d.data();
         if (n.para === userId && !n.leido) {
-          updateDoc(doc(db, "decoar-notificaciones", d.id), { leido: true });
+          updateDoc(doc(db, "decoar_notificaciones", d.id), { leido: true });
         }
         if (n.para === 0 && !n.leidoPor?.includes(userId)) {
-          updateDoc(doc(db, "decoar-notificaciones", d.id), {
+          updateDoc(doc(db, "decoar_notificaciones", d.id), {
             leidoPor: arrayUnion(userId)
           });
         }

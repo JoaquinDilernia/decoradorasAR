@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
   collection, query, where, orderBy, onSnapshot,
@@ -40,7 +40,7 @@ const Novedades = () => {
   // Subscribe to novedades
   useEffect(() => {
     const q = query(
-      collection(db, "decoar-novedades"),
+      collection(db, "decoar_novedades"),
       orderBy("fecha", "desc")
     );
     const unsub = onSnapshot(q, (snap) => {
@@ -75,7 +75,7 @@ const Novedades = () => {
         const url = await getDownloadURL(storageRef);
         imageUrls.push(url);
       }
-      await addDoc(collection(db, "decoar-novedades"), {
+      await addDoc(collection(db, "decoar_novedades"), {
         titulo: titulo.trim(),
         desc: desc.trim(),
         imagenes: imageUrls,
@@ -83,7 +83,7 @@ const Novedades = () => {
         estado: 1,
       });
       // Broadcast notification to all users
-      await addDoc(collection(db, "decoar-notificaciones"), {
+      await addDoc(collection(db, "decoar_notificaciones"), {
         para: 0,
         tipo: "novedad",
         titulo: titulo.trim(),

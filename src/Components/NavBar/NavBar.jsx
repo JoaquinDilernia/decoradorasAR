@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -15,7 +15,7 @@ const NavBar = ({ idcliente }) => {
   useEffect(() => {
     if (!userId) return;
     const q = query(
-      collection(db, "decoar-notificaciones"),
+      collection(db, "decoar_notificaciones"),
       where("para", "in", [userId, 0])
     );
     const unsub = onSnapshot(q, (snap) => {

@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import "./Login.css";
 
 import { db } from "../../firebase";
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where, updateDoc, doc } from "firebase/firestore";
 
 // Cuando tengas la imagen, importala aquí:
 // import loginBg from "../../assets/login-bg.jpg";
@@ -17,6 +17,48 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+
+  // Recovery state
+  const [showRecovery, setShowRecovery] = useState(false);
+  const [recEmail, setRecEmail] = useState("");
+  const [recPassword, setRecPassword] = useState("");
+  const [recConfirm, setRecConfirm] = useState("");
+  const [recLoading, setRecLoading] = useState(false);
+  const [recErrors, setRecErrors] = useState({});
+
+  const handleRecovery = async (e) => {
+    e.preventDefault();
+    const errors = {};
+    if (!recEmail) errors.email = "El email es requerido";
+    if (!recPassword || recPassword.length < 6) errors.password = "Mínimo 6 caracteres";
+    if (recPassword !== recConfirm) errors.confirm = "Las contraseñas no coinciden";
+    setRecErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setRecLoading(true);
+    try {
+      const q = query(collection(db, "decoar"), where("email", "==", recEmail.toLowerCase()));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        setRecErrors({ email: "No existe una cuenta con ese email" });
+      } else {
+        await updateDoc(doc(db, "decoar", snap.docs[0].id), { contra: recPassword });
+        Swal.fire({
+          title: '¡Contraseña actualizada!',
+          text: 'Ya podés iniciar sesión con tu nueva contraseña.',
+          icon: 'success',
+          confirmButtonColor: '#353434',
+          confirmButtonText: 'Ir al login',
+        });
+        setShowRecovery(false);
+        setRecEmail(""); setRecPassword(""); setRecConfirm("");
+      }
+    } catch {
+      setRecErrors({ email: "Error al conectar. Intentá de nuevo." });
+    } finally {
+      setRecLoading(false);
+    }
+  };
 
   const validateForm = () => {
     const errors = {};
@@ -123,87 +165,156 @@ const Login = () => {
           <img src={logo} alt="Altorancho" />
         </div>
 
-        <div className="login__heading">
-          <h1>Iniciar sesión</h1>
-          <p>Accedé a tu cuenta de profesional</p>
-        </div>
-
-        <form className="login__form" onSubmit={handleSubmit}>
-          <div className="form__group">
-            <label htmlFor="email" className="form__label-text">Email</label>
-            <div className="input__wrapper">
-              <input
-                type="email"
-                id="email"
-                className={`form__input ${formErrors.email ? 'error' : ''}`}
-                placeholder="tu@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value.toLowerCase());
-                  if (formErrors.email) setFormErrors(prev => ({ ...prev, email: '' }));
-                }}
-              />
+        {!showRecovery ? (
+          <>
+            <div className="login__heading">
+              <h1>Iniciar sesión</h1>
+              <p>Accedé a tu cuenta de profesional</p>
             </div>
-            {formErrors.email && <span className="error__message">{formErrors.email}</span>}
-          </div>
 
-          <div className="form__group">
-            <label htmlFor="password" className="form__label-text">Contraseña</label>
-            <div className="input__wrapper">
-              <input
-                type={showPassword ? "text" : "password"}
-                id="password"
-                className={`form__input ${formErrors.password ? 'error' : ''}`}
-                placeholder="Tu contraseña"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (formErrors.password) setFormErrors(prev => ({ ...prev, password: '' }));
-                }}
-              />
+            <form className="login__form" onSubmit={handleSubmit}>
+              <div className="form__group">
+                <label htmlFor="email" className="form__label-text">Email</label>
+                <div className="input__wrapper">
+                  <input
+                    type="email"
+                    id="email"
+                    className={`form__input ${formErrors.email ? 'error' : ''}`}
+                    placeholder="tu@email.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value.toLowerCase());
+                      if (formErrors.email) setFormErrors(prev => ({ ...prev, email: '' }));
+                    }}
+                  />
+                </div>
+                {formErrors.email && <span className="error__message">{formErrors.email}</span>}
+              </div>
+
+              <div className="form__group">
+                <label htmlFor="password" className="form__label-text">Contraseña</label>
+                <div className="input__wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    className={`form__input ${formErrors.password ? 'error' : ''}`}
+                    placeholder="Tu contraseña"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (formErrors.password) setFormErrors(prev => ({ ...prev, password: '' }));
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="password__toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    )}
+                  </button>
+                </div>
+                {formErrors.password && <span className="error__message">{formErrors.password}</span>}
+              </div>
+
               <button
-                type="button"
-                className="password__toggle"
-                onClick={() => setShowPassword(!showPassword)}
+                type="submit"
+                className="login__button"
+                disabled={isLoading}
               >
-                {showPassword ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                    <line x1="1" y1="1" x2="23" y2="23"/>
-                  </svg>
+                {isLoading ? (
+                  <>
+                    <div className="spinner" />
+                    <span>Iniciando sesión...</span>
+                  </>
                 ) : (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
+                  <span>Iniciar sesión</span>
                 )}
               </button>
+
+              <div className="login__recovery-link">
+                <button type="button" onClick={() => setShowRecovery(true)}>
+                  ¿Olvidaste tu contraseña?
+                </button>
+              </div>
+            </form>
+
+            <div className="login__footer">
+              <p>¿No tenés cuenta aún?</p>
+              <Link to="/registro" className="register__link">
+                Registrate aquí
+              </Link>
             </div>
-            {formErrors.password && <span className="error__message">{formErrors.password}</span>}
-          </div>
+          </>
+        ) : (
+          <>
+            <div className="login__heading">
+              <h1>Nueva contraseña</h1>
+              <p>Ingresá tu email y elegí una nueva contraseña</p>
+            </div>
 
-          <button
-            type="submit"
-            className="login__button"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <div className="spinner" />
-                <span>Iniciando sesión...</span>
-              </>
-            ) : (
-              <span>Iniciar sesión</span>
-            )}
-          </button>
-        </form>
+            <form className="login__form" onSubmit={handleRecovery}>
+              <div className="form__group">
+                <label className="form__label-text">Email</label>
+                <input
+                  type="email"
+                  className={`form__input ${recErrors.email ? 'error' : ''}`}
+                  placeholder="tu@email.com"
+                  value={recEmail}
+                  onChange={e => { setRecEmail(e.target.value.toLowerCase()); setRecErrors(prev => ({ ...prev, email: '' })); }}
+                />
+                {recErrors.email && <span className="error__message">{recErrors.email}</span>}
+              </div>
 
-        <div className="login__footer">
-          <p>¿No tenés cuenta aún?</p>
-          <Link to="/registro" className="register__link">
-            Registrate aquí
-          </Link>
-        </div>
+              <div className="form__group">
+                <label className="form__label-text">Nueva contraseña</label>
+                <input
+                  type="password"
+                  className={`form__input ${recErrors.password ? 'error' : ''}`}
+                  placeholder="Mínimo 6 caracteres"
+                  value={recPassword}
+                  onChange={e => { setRecPassword(e.target.value); setRecErrors(prev => ({ ...prev, password: '' })); }}
+                />
+                {recErrors.password && <span className="error__message">{recErrors.password}</span>}
+              </div>
+
+              <div className="form__group">
+                <label className="form__label-text">Confirmar contraseña</label>
+                <input
+                  type="password"
+                  className={`form__input ${recErrors.confirm ? 'error' : ''}`}
+                  placeholder="Repetí la contraseña"
+                  value={recConfirm}
+                  onChange={e => { setRecConfirm(e.target.value); setRecErrors(prev => ({ ...prev, confirm: '' })); }}
+                />
+                {recErrors.confirm && <span className="error__message">{recErrors.confirm}</span>}
+              </div>
+
+              <button type="submit" className="login__button" disabled={recLoading}>
+                {recLoading ? (
+                  <><div className="spinner" /><span>Actualizando...</span></>
+                ) : (
+                  <span>Actualizar contraseña</span>
+                )}
+              </button>
+
+              <div className="login__recovery-link">
+                <button type="button" onClick={() => { setShowRecovery(false); setRecErrors({}); }}>
+                  ← Volver al login
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

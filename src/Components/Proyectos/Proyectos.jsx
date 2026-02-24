@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { useState, useEffect } from 'react'
 import Navbar from '../NavBar/NavBar'
 import { Link, useParams } from 'react-router-dom'
@@ -35,7 +35,7 @@ const Proyectos = () => {
 
     useEffect(() => {
         const obtenerProyectos = async () => {
-            const q = query(collection(db, "decoar-proyectos"), where("estado", "==", 1));
+            const q = query(collection(db, "decoar_proyectos"), where("estado", "==", 1));
             const querySnapshot = await getDocs(q);
             setProyectos(querySnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })));
         };

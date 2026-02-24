@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   collection, addDoc, getDocs, query, where, orderBy,
@@ -43,7 +43,7 @@ const ForoHome = () => {
   // Subscribe to posts
   useEffect(() => {
     const q = query(
-      collection(db, "decoar-posts"),
+      collection(db, "decoar_posts"),
       orderBy("fecha", "desc")
     );
     const unsub = onSnapshot(q, (snap) => {
@@ -54,9 +54,18 @@ const ForoHome = () => {
   }, []);
 
   const handleImageSelect = (e) => {
-    const files = Array.from(e.target.files).slice(0, 3);
-    setImageFiles(files);
-    setImagePreviews(files.map(f => URL.createObjectURL(f)));
+    const newFiles = Array.from(e.target.files);
+    const combined = [...imageFiles, ...newFiles].slice(0, 3);
+    setImageFiles(combined);
+    setImagePreviews(combined.map(f => URL.createObjectURL(f)));
+    e.target.value = "";
+  };
+
+  const removeImage = (index) => {
+    const newFiles = imageFiles.filter((_, i) => i !== index);
+    const newPreviews = imagePreviews.filter((_, i) => i !== index);
+    setImageFiles(newFiles);
+    setImagePreviews(newPreviews);
   };
 
   const resetModal = () => {
@@ -79,7 +88,7 @@ const ForoHome = () => {
         const url = await getDownloadURL(storageRef);
         imageUrls.push(url);
       }
-      await addDoc(collection(db, "decoar-posts"), {
+      await addDoc(collection(db, "decoar_posts"), {
         idcliente: userId,
         userName: user?.nombre || "Usuario",
         userImgPerfil: user?.imgPerfil || "",
@@ -106,13 +115,13 @@ const ForoHome = () => {
     const text = commentTexts[post.id]?.trim();
     if (!text || !user) return;
     setSubmittingComment(prev => ({ ...prev, [post.id]: true }));
-    const postRef = doc(db, "decoar-posts", post.id);
+    const postRef = doc(db, "decoar_posts", post.id);
     await updateDoc(postRef, {
       comentarios: arrayUnion({ userId, userName: user.nombre, texto: text, fecha: Date.now() })
     });
     // Notify post owner (only if different user)
     if (post.idcliente !== userId) {
-      await addDoc(collection(db, "decoar-notificaciones"), {
+      await addDoc(collection(db, "decoar_notificaciones"), {
         para: post.idcliente,
         tipo: "comentario",
         de: user.nombre,
@@ -128,14 +137,14 @@ const ForoHome = () => {
   };
 
   const handleLike = async (post) => {
-    const postRef = doc(db, "decoar-posts", post.id);
+    const postRef = doc(db, "decoar_posts", post.id);
     const alreadyLiked = post.likes?.includes(userId);
     await updateDoc(postRef, {
       likes: alreadyLiked ? arrayRemove(userId) : arrayUnion(userId),
     });
     // Notify post owner on new like only (not unlike), only if different user
     if (!alreadyLiked && post.idcliente !== userId) {
-      await addDoc(collection(db, "decoar-notificaciones"), {
+      await addDoc(collection(db, "decoar_notificaciones"), {
         para: post.idcliente,
         tipo: "like",
         de: user?.nombre || "Alguien",
@@ -351,22 +360,40 @@ const ForoHome = () => {
                 />
               </div>
               <div className="form__group">
-                <label className="form__label-text">Imágenes (hasta 3)</label>
-                <label className="upload__label">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
-                  Seleccionar imágenes
-                  <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ display: "none" }} />
+                <label className="form__label-text">
+                  Imágenes ({imagePreviews.length}/3)
                 </label>
+
                 {imagePreviews.length > 0 && (
                   <div className="upload__previews">
                     {imagePreviews.map((src, i) => (
-                      <img key={i} src={src} alt="preview" className="upload__preview-img" />
+                      <div key={i} className="upload__preview-wrap">
+                        <img src={src} alt="preview" className="upload__preview-img" />
+                        <button
+                          type="button"
+                          className="upload__remove-btn"
+                          onClick={() => removeImage(i)}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                          </svg>
+                        </button>
+                      </div>
                     ))}
                   </div>
+                )}
+
+                {imagePreviews.length < 3 && (
+                  <label className="upload__label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    {imagePreviews.length === 0 ? "Agregar fotos" : `Agregar otra (${imagePreviews.length}/3)`}
+                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ display: "none" }} />
+                  </label>
                 )}
               </div>
             </div>

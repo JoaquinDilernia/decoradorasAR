@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   collection, query, where, getDocs, updateDoc, doc
@@ -40,7 +40,7 @@ const Perfil = () => {
       }
       // Posts
       const pq = query(
-        collection(db, "decoar-posts"),
+        collection(db, "decoar_posts"),
         where("idcliente", "==", userId),
         where("estado", "==", 1)
       );

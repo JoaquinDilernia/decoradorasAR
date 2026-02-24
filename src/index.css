@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  /* Brand colors */
+  --color-dark: #353434;
+  --color-dark-hover: #4a4a4a;
+  --color-white: #ffffff;
+  --color-bg: #f8f7f5;
+  --color-surface: #ffffff;
+
+  /* Supporting palette */
+  --color-text-primary: #353434;
+  --color-text-secondary: #6b6b6b;
+  --color-text-muted: #9e9e9e;
+  --color-border: #e8e4e0;
+  --color-border-light: #f0ede9;
+
+  /* Status */
+  --color-success: #4caf50;
+  --color-error: #e53935;
+  --color-warning: #fb8c00;
+  --color-info: #1e88e5;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(53, 52, 52, 0.08);
+  --shadow-md: 0 4px 12px rgba(53, 52, 52, 0.12);
+  --shadow-lg: 0 8px 24px rgba(53, 52, 52, 0.16);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition: all 0.25s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-border-light);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

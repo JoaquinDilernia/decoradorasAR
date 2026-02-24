@@ -1,0 +1,137 @@
+/* NavBar */
+.navbar__top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border-light);
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.navbar__top-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+}
+
+.navbar__logo img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Bottom nav tabs */
+.navbar__bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--color-white);
+  border-top: 1px solid var(--color-border-light);
+  display: flex;
+  align-items: stretch;
+  z-index: 100;
+  box-shadow: 0 -2px 8px rgba(53, 52, 52, 0.06);
+}
+
+.navbar__btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: var(--transition);
+  padding: 0.5rem;
+}
+
+.navbar__btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.navbar__btn:hover {
+  color: var(--color-dark);
+}
+
+.navbar__btn.active {
+  color: var(--color-dark);
+  font-weight: 600;
+}
+
+.navbar__btn.active svg {
+  stroke: var(--color-dark);
+  stroke-width: 2.5;
+}
+
+/* Bell badge */
+.navbar__bell-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar__badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  background: #e53935;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* 5 tabs — slightly smaller on mobile */
+@media (max-width: 400px) {
+  .navbar__btn {
+    font-size: 0.62rem;
+    padding: 0.4rem 0.25rem;
+  }
+  .navbar__btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Page layout helper - used by all inner pages */
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.page__content {
+  padding-top: 60px;
+  padding-bottom: 80px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (max-width: 480px) {
+  .page__content {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}

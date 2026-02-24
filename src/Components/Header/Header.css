@@ -1,0 +1,68 @@
+.header{
+    display: flex;
+    justify-content:center;
+    align-items: center;
+    flex-direction: column;
+    padding: 20px;
+    background-color: var(--secundario);
+    width: 100%;
+    height: 140px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    animation: fade-in 2s ease;
+}
+@keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+.header_logo{
+    width: 180px;
+    height: auto;
+    margin-top: 10px;
+
+}
+
+.header_logo img{
+    height: 100%;
+    width: 100%;
+}
+
+.usuario{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.usuario h3{
+    font-size: 1.3em;
+}
+
+.usuario p{
+    font-size: 0.7em;
+}
+
+
+.usuario_img{
+    height: 60px;
+    width: 60px;
+    border-radius: 50%;
+    margin-right: 10px;
+    background-color: var(--primario);
+    border: 1px solid black;
+}
+
+.usuario_img img{
+    height: 100%;
+    width: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid black;
+}
+
+.header_logo, .usuario, .usuario_img {
+    animation: fade-in 2s ease;
+  }

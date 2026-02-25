@@ -96,3 +96,135 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
 }
+
+/* Botón eliminar novedad (solo admin) */
+.novedad__delete-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 32px;
+  height: 32px;
+  background: rgba(229, 57, 53, 0.88);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  z-index: 2;
+}
+
+.novedad__delete-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: white;
+}
+
+.novedad__delete-btn:hover {
+  background: rgba(198, 40, 40, 0.95);
+}
+
+.novedad__delete-btn--inline {
+  position: static;
+  width: 28px;
+  height: 28px;
+}
+
+/* Cursor pointer en imágenes clickeables */
+.novedad__img--clickable {
+  cursor: zoom-in;
+}
+
+/* ── Lightbox ── */
+.lb__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.lb__img {
+  max-width: min(90vw, 900px);
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  user-select: none;
+}
+
+.lb__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s;
+}
+.lb__close:hover { background: rgba(255,255,255,0.22); }
+.lb__close svg { width: 18px; height: 18px; stroke: white; }
+
+.lb__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s;
+}
+.lb__arrow:hover { background: rgba(255,255,255,0.25); }
+.lb__arrow svg { width: 20px; height: 20px; stroke: white; }
+.lb__arrow--left  { left: 1rem; }
+.lb__arrow--right { right: 1rem; }
+
+.lb__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.lb__thumb {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.lb__thumb:hover { opacity: 0.85; }
+.lb__thumb--active {
+  border-color: white;
+  opacity: 1;
+}
+
+.lb__counter {
+  margin-top: 0.6rem;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.8rem;
+}
+

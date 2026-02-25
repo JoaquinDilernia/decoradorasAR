@@ -1,9 +1,9 @@
 ﻿import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
-  collection, query, where, getDocs, updateDoc, doc
+  collection, query, where, getDocs, updateDoc, doc, deleteDoc
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { db, storage } from "../../firebase";
 import NavBar from "../NavBar/NavBar";
 import "./Perfil.css";
@@ -86,6 +86,25 @@ const Perfil = () => {
       console.error("Error saving profile:", err);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeletePost = async (postId, imagenes) => {
+    if (!window.confirm("¿Eliminar esta publicación? Esta acción no se puede deshacer.")) return;
+    try {
+      await deleteDoc(doc(db, "decoar_posts", postId));
+      if (imagenes?.length) {
+        for (const url of imagenes) {
+          try {
+            const path = decodeURIComponent(url.split("/o/")[1].split("?")[0]);
+            await deleteObject(ref(storage, path));
+          } catch (_) { /* ignorar si la imagen ya no existe */ }
+        }
+      }
+      setPosts(prev => prev.filter(p => p.id !== postId));
+    } catch (err) {
+      console.error("Error eliminando post:", err);
+      alert("No se pudo eliminar la publicación.");
     }
   };
 
@@ -201,11 +220,25 @@ const Perfil = () => {
           <div className="perfil__posts-grid">
             {posts.map(post => (
               <article key={post.id} className="perfil__post-card">
-                {post.imagenes?.[0] ? (
-                  <img src={post.imagenes[0]} alt={post.titulo} className="perfil__post-img" />
-                ) : (
-                  <div className="perfil__post-img perfil__post-img--placeholder" />
-                )}
+                <div className="perfil__post-img-wrap">
+                  {post.imagenes?.[0] ? (
+                    <img src={post.imagenes[0]} alt={post.titulo} className="perfil__post-img" />
+                  ) : (
+                    <div className="perfil__post-img perfil__post-img--placeholder" />
+                  )}
+                  <button
+                    className="perfil__post-delete-btn"
+                    onClick={() => handleDeletePost(post.id, post.imagenes)}
+                    title="Eliminar publicación"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4h6v2"/>
+                    </svg>
+                  </button>
+                </div>
                 <div className="perfil__post-info">
                   <h3>{post.titulo}</h3>
                   <span>{post.likes?.length || 0} me gusta</span>

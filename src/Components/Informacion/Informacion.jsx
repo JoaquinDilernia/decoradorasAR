@@ -21,7 +21,7 @@ const Informacion = () => {
           <div className="info__card info__card--highlight">
             <div className="info__badge">Beneficio exclusivo</div>
             <h2>5% OFF + atención personalizada</h2>
-            <p>Como profesional registrada en Altorancho, accedés a un descuento exclusivo en todas tus compras y atención diferenciada en nuestros showrooms.</p>
+            <p>Como profesional registrada en Altorancho, accedés a un descuento exclusivo en todas tus compras y atención diferenciada en nuestros locales.</p>
           </div>
         </section>
 
@@ -32,7 +32,7 @@ const Informacion = () => {
             {[
               { n: "01", title: "Registrate", desc: "Completá el formulario de registro con tus datos personales y profesionales." },
               { n: "02", title: "Aprobación", desc: "Nuestro equipo revisa tu solicitud en 24-48 horas hábiles y te notifica por email." },
-              { n: "03", title: "Visitá el showroom", desc: "Presentate en cualquiera de nuestros locales y mostrá tu código de decoradora." },
+              { n: "03", title: "Visitá el local", desc: "Presentate en cualquiera de nuestros locales y mostrá tu código de decoradora." },
               { n: "04", title: "Disfrutá el beneficio", desc: "Aplicamos tu descuento del 5% y te brindamos atención personalizada." },
             ].map(step => (
               <div key={step.n} className="info__step">
@@ -48,9 +48,9 @@ const Informacion = () => {
 
         {/* Locales */}
         <section className="info__section">
-          <h2 className="info__section-title">Nuestros showrooms</h2>
+          <h2 className="info__section-title">Nuestros locales</h2>
           <div className="info__locations">
-            <div className="info__location-card">
+            <a className="info__location-card" href="https://maps.app.goo.gl/nBRDRJ6tuw8AXjPi6" target="_blank" rel="noopener noreferrer">
               <div className="info__location-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -59,10 +59,10 @@ const Informacion = () => {
               </div>
               <div>
                 <h3>San Isidro</h3>
-                <p>Zona Norte GBA</p>
+                <p>Domingo Savio 3011</p>
               </div>
-            </div>
-            <div className="info__location-card">
+            </a>
+            <a className="info__location-card" href="https://maps.app.goo.gl/9LfeXRLGRmwEe5XJ6" target="_blank" rel="noopener noreferrer">
               <div className="info__location-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -71,10 +71,10 @@ const Informacion = () => {
               </div>
               <div>
                 <h3>Nordelta</h3>
-                <p>Tigre, GBA Norte</p>
+                <p>José M. Paiva 5668</p>
               </div>
-            </div>
-            <div className="info__location-card">
+            </a>
+            <a className="info__location-card" href="https://maps.app.goo.gl/LnZDtW2i2KXpP8Dv6" target="_blank" rel="noopener noreferrer">
               <div className="info__location-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -83,9 +83,9 @@ const Informacion = () => {
               </div>
               <div>
                 <h3>Belgrano</h3>
-                <p>CABA</p>
+                <p>Av. del Libertador 5926</p>
               </div>
-            </div>
+            </a>
           </div>
         </section>
 
@@ -97,7 +97,6 @@ const Informacion = () => {
               <li>El beneficio es personal e intransferible.</li>
               <li>Es necesario presentar DNI al momento de la compra.</li>
               <li>El descuento aplica sobre el precio de lista al contado.</li>
-              <li>No acumulable con otras promociones vigentes.</li>
               <li>Aceptamos efectivo, transferencia y tarjetas.</li>
               <li>La cuenta debe estar activa y aprobada para usar el beneficio.</li>
             </ul>
@@ -115,11 +114,11 @@ const Informacion = () => {
               },
               {
                 q: "¿Necesito el código cada vez que compro?",
-                a: "Sí. Al ingresar a la plataforma encontrás tu código QR vigente para presentar en el showroom."
+                a: "Sí. Al ingresar a la plataforma encontrás tu código QR vigente para presentar en el local."
               },
               {
                 q: "¿El descuento aplica a todos los productos?",
-                a: "El 5% aplica a toda la línea de productos disponibles en los showrooms, salvo excepciones indicadas en góndola."
+                a: "El 5% aplica a toda la línea de productos disponibles en los locales, salvo excepciones indicadas en góndola."
               },
               {
                 q: "¿Puedo traer a mis clientes con mi descuento?",

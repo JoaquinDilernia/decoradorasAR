@@ -2,9 +2,9 @@
 import { useParams } from "react-router-dom";
 import {
   collection, query, where, orderBy, onSnapshot,
-  addDoc, getDocs, serverTimestamp
+  addDoc, getDocs, serverTimestamp, deleteDoc, doc
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { db, storage } from "../../firebase";
 import NavBar from "../NavBar/NavBar";
 import "./Novedades.css";
@@ -23,6 +23,24 @@ const Novedades = () => {
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+
+  // Lightbox
+  const [lightbox, setLightbox] = useState(null); // { images: [], index: number }
+  const openLightbox = (images, index) => setLightbox({ images, index });
+  const closeLightbox = () => setLightbox(null);
+  const lbPrev = () => setLightbox(lb => ({ ...lb, index: (lb.index - 1 + lb.images.length) % lb.images.length }));
+  const lbNext = () => setLightbox(lb => ({ ...lb, index: (lb.index + 1) % lb.images.length }));
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const handler = (e) => {
+      if (e.key === "ArrowLeft") lbPrev();
+      else if (e.key === "ArrowRight") lbNext();
+      else if (e.key === "Escape") closeLightbox();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [lightbox]);
 
   // Check if current user is admin
   useEffect(() => {
@@ -51,9 +69,36 @@ const Novedades = () => {
   }, []);
 
   const handleImageSelect = (e) => {
-    const files = Array.from(e.target.files).slice(0, 6);
-    setImageFiles(files);
-    setImagePreviews(files.map(f => URL.createObjectURL(f)));
+    const newFiles = Array.from(e.target.files);
+    const combined = [...imageFiles, ...newFiles].slice(0, 6);
+    setImageFiles(combined);
+    setImagePreviews(combined.map(f => URL.createObjectURL(f)));
+    e.target.value = "";
+  };
+
+  const removeImage = (index) => {
+    const newFiles = imageFiles.filter((_, i) => i !== index);
+    const newPreviews = imagePreviews.filter((_, i) => i !== index);
+    setImageFiles(newFiles);
+    setImagePreviews(newPreviews);
+  };
+
+  const handleDeleteNovedad = async (novedadId, imagenes) => {
+    if (!window.confirm("¿Eliminar esta novedad? Esta acción no se puede deshacer.")) return;
+    try {
+      await deleteDoc(doc(db, "decoar_novedades", novedadId));
+      if (imagenes?.length) {
+        for (const url of imagenes) {
+          try {
+            const path = decodeURIComponent(url.split("/o/")[1].split("?")[0]);
+            await deleteObject(ref(storage, path));
+          } catch (_) { /* ignorar si la imagen ya no existe */ }
+        }
+      }
+    } catch (err) {
+      console.error("Error eliminando novedad:", err);
+      alert("No se pudo eliminar la novedad.");
+    }
   };
 
   const resetModal = () => {
@@ -136,10 +181,45 @@ const Novedades = () => {
               <article key={n.id} className="novedad__card">
                 {n.imagenes?.length > 0 && (
                   <div className="novedad__img-wrap">
-                    <img src={n.imagenes[0]} alt={n.titulo} className="novedad__img" />
+                    <img
+                      src={n.imagenes[0]}
+                      alt={n.titulo}
+                      className="novedad__img novedad__img--clickable"
+                      onClick={() => openLightbox(n.imagenes, 0)}
+                    />
                     {n.imagenes.length > 1 && (
                       <div className="novedad__img-count">+{n.imagenes.length - 1}</div>
                     )}
+                    {isAdmin && (
+                      <button
+                        className="novedad__delete-btn"
+                        onClick={() => handleDeleteNovedad(n.id, n.imagenes)}
+                        title="Eliminar novedad"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                          <path d="M10 11v6M14 11v6"/>
+                          <path d="M9 6V4h6v2"/>
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                )}
+                {!n.imagenes?.length && isAdmin && (
+                  <div style={{ padding: "0.75rem 1.25rem 0", textAlign: "right" }}>
+                    <button
+                      className="novedad__delete-btn novedad__delete-btn--inline"
+                      onClick={() => handleDeleteNovedad(n.id, n.imagenes)}
+                      title="Eliminar novedad"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6M14 11v6"/>
+                        <path d="M9 6V4h6v2"/>
+                      </svg>
+                    </button>
                   </div>
                 )}
                 <div className="novedad__body">
@@ -150,7 +230,13 @@ const Novedades = () => {
                   {n.imagenes?.length > 1 && (
                     <div className="novedad__extra-imgs">
                       {n.imagenes.slice(1).map((url, i) => (
-                        <img key={i} src={url} alt="" className="novedad__extra-img" />
+                        <img
+                          key={i}
+                          src={url}
+                          alt=""
+                          className="novedad__extra-img novedad__img--clickable"
+                          onClick={() => openLightbox(n.imagenes, i + 1)}
+                        />
                       ))}
                     </div>
                   )}
@@ -184,16 +270,32 @@ const Novedades = () => {
                 <textarea className="form__textarea" rows="5" placeholder="Detallá la novedad, características, inspiración..." value={desc} onChange={e => setDesc(e.target.value)} />
               </div>
               <div className="form__group">
-                <label className="form__label-text">Imágenes (hasta 6)</label>
-                <label className="upload__label">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  Seleccionar imágenes
-                  <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ display: "none" }} />
-                </label>
+                <label className="form__label-text">Imágenes ({imagePreviews.length}/6)</label>
                 {imagePreviews.length > 0 && (
                   <div className="upload__previews">
-                    {imagePreviews.map((src, i) => <img key={i} src={src} alt="preview" className="upload__preview-img" />)}
+                    {imagePreviews.map((src, i) => (
+                      <div key={i} className="upload__preview-wrap">
+                        <img src={src} alt="preview" className="upload__preview-img" />
+                        <button
+                          type="button"
+                          className="upload__remove-btn"
+                          onClick={() => removeImage(i)}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
                   </div>
+                )}
+                {imagePreviews.length < 6 && (
+                  <label className="upload__label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    {imagePreviews.length === 0 ? "Agregar fotos" : `Agregar otra (${imagePreviews.length}/6)`}
+                    <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ display: "none" }} />
+                  </label>
                 )}
               </div>
             </div>
@@ -204,6 +306,58 @@ const Novedades = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Lightbox */}
+      {lightbox && (
+        <div className="lb__overlay" onClick={closeLightbox}>
+          <button className="lb__close" onClick={closeLightbox}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+
+          {lightbox.images.length > 1 && (
+            <button className="lb__arrow lb__arrow--left" onClick={e => { e.stopPropagation(); lbPrev(); }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+          )}
+
+          <img
+            src={lightbox.images[lightbox.index]}
+            alt=""
+            className="lb__img"
+            onClick={e => e.stopPropagation()}
+          />
+
+          {lightbox.images.length > 1 && (
+            <button className="lb__arrow lb__arrow--right" onClick={e => { e.stopPropagation(); lbNext(); }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          )}
+
+          {lightbox.images.length > 1 && (
+            <div className="lb__thumbs" onClick={e => e.stopPropagation()}>
+              {lightbox.images.map((url, i) => (
+                <img
+                  key={i}
+                  src={url}
+                  alt=""
+                  className={`lb__thumb${i === lightbox.index ? " lb__thumb--active" : ""}`}
+                  onClick={() => setLightbox(lb => ({ ...lb, index: i }))}
+                />
+              ))}
+            </div>
+          )}
+
+          {lightbox.images.length > 1 && (
+            <div className="lb__counter">{lightbox.index + 1} / {lightbox.images.length}</div>
+          )}
         </div>
       )}
     </div>

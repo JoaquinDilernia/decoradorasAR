@@ -228,12 +228,52 @@
   box-shadow: var(--shadow-sm);
 }
 
-.perfil__post-img {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  display: block;
+.perfil__post-img-wrap {
+  position: relative;
+  overflow: hidden;
 }
+
+.perfil__post-img-wrap:hover .perfil__post-delete-btn,
+.perfil__post-img-wrap:focus-within .perfil__post-delete-btn {
+  opacity: 1;
+}
+
+.perfil__post-delete-btn {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 28px;
+  height: 28px;
+  background: rgba(229, 57, 53, 0.88);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  color: white;
+}
+
+/* En mobile siempre visible (sin hover) */
+@media (hover: none) {
+  .perfil__post-delete-btn {
+    opacity: 1;
+  }
+}
+
+.perfil__post-delete-btn svg {
+  width: 13px;
+  height: 13px;
+  stroke: white;
+}
+
+.perfil__post-delete-btn:hover {
+  background: rgba(198, 40, 40, 0.95);
+}
+
+
 
 .perfil__post-img--placeholder {
   background: var(--color-border-light);

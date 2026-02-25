@@ -44,6 +44,7 @@
   z-index: 2;
   padding: 3rem;
   color: var(--color-white);
+  animation: fadeSlideUp 0.65s ease 0.2s both;
 }
 
 .login__brand-tagline {
@@ -81,6 +82,7 @@
   justify-content: center;
   padding: 3rem 3.5rem;
   overflow-y: auto;
+  animation: fadeIn 0.4s ease both;
 }
 
 .login__logo {

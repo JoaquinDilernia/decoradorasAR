@@ -170,15 +170,31 @@ const Novedades = () => {
         </div>
 
         {loading ? (
-          <div className="foro__loading">Cargando novedades...</div>
+          <div className="novedades__grid">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="novedad__card">
+                <div className="skeleton skeleton__nov-img" />
+                <div className="novedad__body">
+                  <div className="skeleton skeleton__line skeleton__line--date" style={{ marginBottom: "0.5rem" }} />
+                  <div className="skeleton skeleton__line skeleton__line--title" style={{ marginBottom: "0.75rem" }} />
+                  <div className="skeleton skeleton__line" style={{ marginBottom: "0.35rem" }} />
+                  <div className="skeleton skeleton__line skeleton__line--short" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : novedades.length === 0 ? (
           <div className="foro__empty">
             <p>Próximamente novedades de Altorancho.</p>
           </div>
         ) : (
           <div className="novedades__grid">
-            {novedades.map(n => (
-              <article key={n.id} className="novedad__card">
+            {novedades.map((n, index) => (
+              <article
+                key={n.id}
+                className="novedad__card novedad__card--anim"
+                style={{ animationDelay: `${index * 0.07}s` }}
+              >
                 {n.imagenes?.length > 0 && (
                   <div className="novedad__img-wrap">
                     <img

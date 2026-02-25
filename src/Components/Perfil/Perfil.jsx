@@ -116,7 +116,33 @@ const Perfil = () => {
   if (loading) return (
     <div className="page">
       <NavBar idcliente={idcliente} />
-      <div className="page__content"><p className="foro__loading">Cargando perfil...</p></div>
+      <div className="page__content">
+        <div className="perfil__header">
+          <div className="perfil__avatar-wrap">
+            <div className="skeleton perfil__avatar" />
+          </div>
+          <div className="perfil__info">
+            <div className="skeleton skeleton__line skeleton__line--title" style={{ marginBottom: "0.6rem" }} />
+            <div className="skeleton skeleton__line" style={{ marginBottom: "0.4rem" }} />
+            <div className="skeleton skeleton__line skeleton__line--short" style={{ marginBottom: "0.75rem" }} />
+            <div className="skeleton skeleton__line skeleton__line--date" style={{ width: "90px" }} />
+          </div>
+        </div>
+        <div className="perfil__posts-header">
+          <div className="skeleton skeleton__line skeleton__line--name" />
+        </div>
+        <div className="perfil__posts-grid">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="perfil__post-card">
+              <div className="skeleton perfil__skeleton-img" />
+              <div className="perfil__post-info">
+                <div className="skeleton skeleton__line" style={{ marginBottom: "0.3rem" }} />
+                <div className="skeleton skeleton__line skeleton__line--date" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 

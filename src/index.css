@@ -82,3 +82,50 @@ select {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
 }
+
+/* ────────────────────────────────────────
+   Shared keyframes
+──────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  from { background-position: -600px 0; }
+  to   { background-position:  600px 0; }
+}
+
+/* ────────────────────────────────────────
+   Page content entrance (todas las páginas)
+──────────────────────────────────────── */
+.page__content {
+  animation: fadeIn 0.25s ease;
+}
+
+/* ────────────────────────────────────────
+   Shared skeleton (disponible globalmente)
+──────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 600px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+.skeleton__line {
+  height: 10px;
+  border-radius: 6px;
+  width: 70%;
+  display: block;
+}
+
+.skeleton__line--name  { width: 45%; height: 12px; }
+.skeleton__line--title { width: 65%; height: 14px; }
+.skeleton__line--date  { width: 30%; height:  9px; }
+.skeleton__line--short { width: 42%; }

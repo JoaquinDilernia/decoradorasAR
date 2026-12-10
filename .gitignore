@@ -26,3 +26,4 @@ dist-ssr
 # Windows reserved / temp
 nul
 tmpclaude-*
+vite.config.js.timestamp-*

@@ -34,6 +34,7 @@ function App() {
       <Route path="/notificaciones/:idcliente" element={<Notificaciones />} />
 
       {/* Admin */}
+      <Route path="/admin" element={<Admin />} />
       <Route path="/adminpedro" element={<Admin />} />
       <Route path="/solicitudes" element={<Admin1 />} />
       <Route path="/admin/clientes" element={<Clientes />} />

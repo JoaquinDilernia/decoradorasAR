@@ -39,11 +39,11 @@ const Clientes = () => {
       const clienteRef = doc(db, 'decoar', id);
       const fechaAprobacion = new Date().toISOString();
       await updateDoc(clienteRef, { estado: 1, fechaAprobacion });
-      Swal.fire('Aprobado!', 'El cliente ha sido activado.', 'success');
+      Swal.fire('¡Aprobado!', 'El cliente ha sido activado correctamente.', 'success');
       fetchClientes();
     } catch (error) {
       console.error("Error approving client: ", error);
-      Swal.fire('Error', 'Hubo un problema al activar el cliente.', 'error');
+      Swal.fire('Error', 'Hubo un problema al aprobar el cliente.', 'error');
     }
   };
 
@@ -263,7 +263,12 @@ const Clientes = () => {
                               </button>
                             </div>
                           )}
-                          {cliente.estado !== 0 && (
+                          {cliente.estado === 1 && (
+                            <div className="client-id">
+                              ID: {cliente.id && typeof cliente.id === 'string' ? cliente.id.substring(0, 8) + '...' : cliente.id || 'N/A'}
+                            </div>
+                          )}
+                          {cliente.estado === 2 && (
                             <div className="client-id">
                               ID: {cliente.id && typeof cliente.id === 'string' ? cliente.id.substring(0, 8) + '...' : cliente.id || 'N/A'}
                             </div>
